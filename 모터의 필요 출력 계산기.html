@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>모터의 필요 출력 계산기</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: white;
+    }
+    .screen {
+        display: none;
+        height: 100vh;
+        width: 100%;
+        position: relative;
+    }
+    .active {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    .blue-box {
+        background-color: #cce6ff;
+        padding: 40px 60px;
+        font-size: 28px;
+        font-weight: bold;
+        border-radius: 15px;
+        cursor: pointer;
+        text-align: center;
+    }
+    .footer-left, .footer-right {
+        position: absolute;
+        bottom: 10px;
+        font-size: 14px;
+    }
+    .footer-left {
+        left: 10px;
+    }
+    .footer-right {
+        right: 10px;
+    }
+    .green-box {
+        background-color: #90ee90;
+        padding: 30px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 420px;
+    }
+    .input-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .symbol {
+        width: 40px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: right;
+    }
+    input {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    .calc-btn {
+        background-color: #90ee90;
+        padding: 15px;
+        text-align: center;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        border: 2px solid #4CAF50;
+        margin-top: 20px;
+    }
+    .back-btn, .home-btn {
+        position: absolute;
+        top: 10px;
+        font-size: 20px;
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+    }
+    .back-btn {
+        left: 10px;
+    }
+    .home-btn {
+        right: 10px;
+        font-size: 24px;
+    }
+</style>
+</head>
+<body>
+
+<!-- 첫 번째 화면 -->
+<div id="screen1" class="screen active">
+    <!-- 좌측 상단 이미지 -->
+    <img src="C:\Users\User\OneDrive\바탕 화면\강원대 로고.jpg" alt="강원대 로고" style="position:absolute; top:10px; left:10px; width:150px; height:auto; border-radius:5px;" />
+    
+    <!-- 우측 상단 이미지 -->
+    <img src="C:\Users\User\OneDrive\바탕 화면\로고.jpg" alt="로고" style="position:absolute; top:10px; right:10px; width:150px; height:auto; border-radius:5px;" />
+    
+    <div class="blue-box" onclick="goToScreen(2)">모터의 필요 출력 계산기</div>
+    <div class="footer-left">RANS</div>
+    <div class="footer-right">임재형, 김상민, 김지엽, 고범수, 김선율, 황현빈</div>
+</div>
+
+<!-- 두 번째 화면 (𝝂, 𝜸 입력) -->
+<div id="screen2" class="screen">
+    <button class="back-btn" onclick="goToScreen(1)">←</button>
+    <div class="green-box">
+        <div class="input-row">
+            <div class="symbol">𝝂:</div>
+            <input type="number" id="v2" placeholder="[목표 속도]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">𝜸:</div>
+            <input type="number" id="gamma2" placeholder="[회전 기어의 반지름 cm]" />
+        </div>
+    </div>
+    <div class="calc-btn" onclick="calcOmega()">계산하기</div>
+
+    <div class="footer-left">RANS</div>
+    <div class="footer-right">임재형, 김상민, 김지엽, 고범수, 김선율, 황현빈</div>
+</div>
+
+<!-- 세 번째 화면 (𝝎 결과 표시) -->
+<div id="screen3" class="screen">
+    <button class="back-btn" onclick="goToScreen(2)">←</button>
+    <div class="green-box" id="omega-result" style="font-size: 22px; text-align: center;"></div>
+    <div class="calc-btn" onclick="goToScreen(4)">다음으로</div>
+
+    <div class="footer-left">RANS</div>
+    <div class="footer-right">임재형, 김상민, 김지엽, 고범수, 김선율, 황현빈</div>
+</div>
+
+<!-- 네 번째 화면 (계산 입력) -->
+<div id="screen4" class="screen">
+    <button class="back-btn" onclick="goToScreen(3)">←</button>
+    <div class="green-box">
+        <div class="input-row">
+            <div class="symbol">N:</div>
+            <input type="number" id="N" placeholder="[그레이팅 모듈 개수]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">m:</div>
+            <input type="number" id="m" placeholder="[모듈 무게 kg]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">g:</div>
+            <input type="number" id="g" placeholder="[중력 가속도]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">μ:</div>
+            <input type="number" id="mu" placeholder="[마찰 계수]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">𝝎:</div>
+            <input type="number" id="omega" placeholder="[각속도]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">𝜸:</div>
+            <input type="number" id="gamma" placeholder="[회전 기어 반지름 cm]" />
+        </div>
+        <div class="input-row">
+            <div class="symbol">α:</div>
+            <input type="number" id="alpha" placeholder="[목표 가속도]" />
+        </div>
+    </div>
+    <div class="calc-btn" onclick="calculate()">계산하기</div>
+
+    <div class="footer-left">RANS</div>
+    <div class="footer-right">임재형, 김상민, 김지엽, 고범수, 김선율, 황현빈</div>
+</div>
+
+<!-- 다섯 번째 화면 (결과) -->
+<div id="screen5" class="screen">
+    <button class="back-btn" onclick="goToScreen(4)">←</button>
+    <button class="home-btn" onclick="goToScreen(1)">🏠</button>
+    <div class="green-box" id="result-box" style="font-size: 22px; text-align: center;"></div>
+
+    <div class="footer-left">RANS</div>
+    <div class="footer-right">임재형, 김상민, 김지엽, 고범수, 김선율, 황현빈</div>
+</div>
+
+<script>
+function goToScreen(num) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen' + num).classList.add('active');
+}
+
+let omegaValue = 0;
+
+function calcOmega() {
+    let v = parseFloat(document.getElementById('v2').value);
+    let gamma = parseFloat(document.getElementById('gamma2').value);
+
+    if ([v, gamma].some(isNaN) || gamma === 0) {
+        alert("𝝂와 𝜸 값을 올바르게 입력해주세요.");
+        return;
+    }
+
+    let gamma_m = gamma / 100; // cm → m 변환
+    omegaValue = v / gamma_m; // 𝝎 = 𝝂 / 𝜸
+
+    document.getElementById('omega-result').innerText = `계산된 𝝎 값: ${omegaValue.toFixed(2)} [rad/s]`;
+
+    // 다음 화면(계산 입력)에서도 자동 반영되도록 준비
+    document.getElementById('omega').value = omegaValue.toFixed(2);
+    document.getElementById('gamma').value = gamma;
+
+    goToScreen(3);
+}
+
+function calculate() {
+    let N = parseFloat(document.getElementById('N').value);
+    let m = parseFloat(document.getElementById('m').value);
+    let g = parseFloat(document.getElementById('g').value);
+    let mu = parseFloat(document.getElementById('mu').value);
+    let omega = parseFloat(document.getElementById('omega').value);
+    let gamma = parseFloat(document.getElementById('gamma').value) / 100; // cm → m 변환
+    let alpha = parseFloat(document.getElementById('alpha').value);
+
+    if ([N, m, g, mu, omega, gamma, alpha].some(isNaN)) {
+        alert("모든 값을 입력해주세요.");
+        return;
+    }
+
+    let result = (N * m * g * mu * omega * gamma) + (0.5 * m * Math.pow(gamma, 2) * alpha * omega);
+    document.getElementById('result-box').innerText = `모터의 필요 출력: ${result.toFixed(2)} [W]`;
+    goToScreen(5);
+}
+</script>
+
+</body>
+</html>
